@@ -1,7 +1,6 @@
 # Modèle Conceptuel de Données (MCD) – Merise
 
 **Projet : SimplifiedAction**
-**BTS SIO – SLAM – Dossier technique E6**
 
 ---
 
@@ -126,4 +125,4 @@
 
 ---
 
-*Document destiné au dossier technique E6 – BTS SIO SLAM – Projet SimplifiedAction.*
+*Projet SimplifiedAction.*

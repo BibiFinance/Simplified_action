@@ -3,7 +3,7 @@
 
 Project SimplifiedAction {
   database_type: 'PostgreSQL'
-  Note: 'Base de données du projet SimplifiedAction - BTS SIO SLAM'
+  Note: 'Base de données du projet SimplifiedAction'
 }
 
 Table users {

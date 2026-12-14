@@ -1,6 +1,6 @@
 # Tests automatisés – SimplifiedAction
 
-Ce document décrit la suite de tests automatisés du projet (BTS SIO – E6 SLAM).
+Ce document décrit la suite de tests automatisés du projet.
 
 ---
 
@@ -141,4 +141,4 @@ npx jest tests/api.test.js
 - Tester **GET /api/news?ticker=** (réponse 400 si ticker absent, structure si présent).
 - En cas d’utilisation d’une base de test : configurer une `DATABASE_URL` dédiée et des scripts de seed/nettoyage pour des tests d’intégration BDD.
 
-Cette suite couvre les compétences « tests » du référentiel E6 (bloc 2) et démontre des tests **unitaires** (score) et **d’intégration API** (routes REST).
+Cette suite comprend des tests **unitaires** (score) et **d’intégration API** (routes REST).

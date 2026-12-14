@@ -1,6 +1,8 @@
 # Simplifiedaction
 
-Application web pour consulter un **score simplifié** des actions (recherche par nom ou ticker). Projet BTS SIO option SLAM.
+Application web pour consulter un **score simplifié** des actions (recherche par nom ou ticker). Projet réalisé pendant mon BTS SIO option SLAM.
+
+**Stack** : Node.js, Express, PostgreSQL, JavaScript, API Finnhub, Stripe, Jest.
 
 ## Démarrage
 
@@ -39,8 +41,9 @@ Simplifiedaction/
 ├── app.js            # Application Express (exportée pour les tests)
 ├── server.js         # Point d'entrée (démarre l'app)
 ├── tests/            # Tests automatisés (Jest + supertest)
+├── Simplifiedaction.sql  # Schéma PostgreSQL
 ├── .env.example      # PORT, JWT_SECRET, FINNHUB_API_KEY, DATABASE_URL
-└── doc/
+└── doc/              # Installation PostgreSQL, modèle de données, tests
 ```
 
 ## API
@@ -55,15 +58,16 @@ Simplifiedaction/
 | POST | `/auth/login` | Connexion (email, password) → JWT |
 | GET | `/auth/me` | Profil (header `Authorization: Bearer <token>`) |
 
-Mots de passe hashés avec **Argon2** (ES02). Session = **JWT** (7 jours). Comptes : **PostgreSQL** si `DATABASE_URL` est défini, sinon **mémoire**.
+Mots de passe hashés avec **Argon2**. Session = **JWT** (7 jours). Comptes : **PostgreSQL** si `DATABASE_URL` est défini, sinon **mémoire**.
 
-## Base de données (étape 5)
+## Base de données
 
 - Définir `DATABASE_URL=postgresql://user:password@localhost:5432/simplifiedaction` dans `.env`.
 - **Créer la base et le schéma** : voir **[doc/POSTGRESQL_SETUP.md](doc/POSTGRESQL_SETUP.md)** pour installer PostgreSQL, créer la base et exécuter `Simplifiedaction.sql` (toutes les tables du projet).
-- Sans BDD, la table `users` est créée automatiquement au premier usage (seulement pour l’auth) ; pour le schéma complet (favoris, actions, etc.), exécuter `Simplifiedaction.sql` comme décrit dans le guide.
+- Les tables utilisées par l'application sont aussi créées automatiquement au premier usage si elles n'existent pas.
+- Sans `DATABASE_URL`, les comptes sont gardés en mémoire et perdus au redémarrage.
 
-## Stripe (étape 6)
+## Stripe
 
 - **Page abonnements** : `public/abonnements.html` — bouton « S'abonner » (connecté) → redirection Stripe Checkout.
 - **Backend** : `POST /api/stripe/create-checkout-session` (auth), `POST /api/stripe/webhook` (body brut).
@@ -76,6 +80,8 @@ Mots de passe hashés avec **Argon2** (ES02). Session = **JWT** (7 jours). Compt
 - **Dashboard** : `public/favoris.html` — `GET /api/favorites/dashboard` (stats, tableau, dernières notations).
 - **Premium** : analyses détaillées (rendement, risque, explication) et historique étendu ; envoyer `Authorization: Bearer <token>` sur `/api/search` et `/api/notations/history`.
 
-## Suite du projet
+## Documentation
 
-- Pages long terme (formation, parrainage brokers) : voir `doc/Pages.md`.
+- [Installation de PostgreSQL](doc/POSTGRESQL_SETUP.md)
+- [Modèle conceptuel de données](doc/MCD_MERISE.md) et [schéma DBML](doc/Simplifiedaction.dbml)
+- [Tests automatisés](doc/TESTS_AUTOMATISES.md)
