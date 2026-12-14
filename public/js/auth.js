@@ -45,7 +45,19 @@
     });
   }
 
+  function initMenu() {
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('.nav');
+    if (!toggle || !nav) return;
+    toggle.addEventListener('click', function () {
+      const open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open);
+      toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    });
+  }
+
   function initAuth() {
+    initMenu();
     updateNav();
     initLogout();
     // Rappel après un court délai (évite race avec autres scripts / premier rendu)

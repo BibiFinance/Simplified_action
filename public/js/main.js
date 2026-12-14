@@ -13,17 +13,8 @@
   const placeholderSection = document.getElementById('results-placeholder');
   const errorSection = document.getElementById('results-error');
   const errorBox = document.getElementById('error-box');
-  const menuToggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.nav');
 
   if (!form || !input) return;
-
-  if (menuToggle && nav) {
-    menuToggle.addEventListener('click', function () {
-      const open = nav.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', open);
-    });
-  }
 
   function getAuthHeaders() {
     const token =
