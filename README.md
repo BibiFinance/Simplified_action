@@ -1,84 +1,129 @@
-# Simplifiedaction
+<p align="center">
+  <img src="doc/images/banniere.png" alt="Simplifiedaction : un score simple pour chaque action" width="100%">
+</p>
 
-Application web pour consulter un **score simplifié** des actions (recherche par nom ou ticker). Projet réalisé pendant mon BTS SIO option SLAM.
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-1a2332?style=for-the-badge&logo=nodedotjs&logoColor=f59e0b" alt="Node.js">
+  <img src="https://img.shields.io/badge/Express-1a2332?style=for-the-badge&logo=express&logoColor=f59e0b" alt="Express">
+  <img src="https://img.shields.io/badge/PostgreSQL-1a2332?style=for-the-badge&logo=postgresql&logoColor=f59e0b" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/JavaScript-1a2332?style=for-the-badge&logo=javascript&logoColor=f59e0b" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Stripe-1a2332?style=for-the-badge&logo=stripe&logoColor=f59e0b" alt="Stripe">
+  <img src="https://img.shields.io/badge/Jest-1a2332?style=for-the-badge&logo=jest&logoColor=f59e0b" alt="Jest">
+</p>
 
-**Stack** : Node.js, Express, PostgreSQL, JavaScript, API Finnhub, Stripe, Jest.
+**Simplifiedaction** est une application web qui résume une action boursière en une note de 0 à 10. Elle s'adresse aux personnes qui débutent en bourse : on cherche une entreprise par son nom ou son ticker, et le score s'affiche.
+
+Projet réalisé pendant mon BTS SIO option SLAM.
+
+<p align="center">
+  <img src="doc/images/accueil.png" alt="Page d'accueil avec la recherche d'une action" width="85%">
+</p>
+
+## Fonctionnalités
+
+| Gratuit | Avec un compte | Premium |
+|---|---|---|
+| Recherche et score simplifié | Favoris | Rendement, risque et explication du score |
+| Actualités de l'entreprise (Yahoo Finance) | Dashboard avec les dernières notations | Historique étendu (15 notations au lieu de 3) |
+| Liste des entreprises du S&P 500 | | Abonnement par Stripe Checkout |
+
+<p align="center">
+  <img src="doc/images/recherche.png" alt="Résultat de la recherche AAPL : Apple Inc., score 4.6" width="70%">
+</p>
+
+## Comment le score est calculé
+
+La note part de 5, puis elle est ajustée avec les données Finnhub du jour :
+
+```
+score = 5 + (variation du jour en % / 10) - (risque × 0,5)
+```
+
+Le risque, entre 0,3 et 1, augmente avec l'écart entre le plus haut et le plus bas de la journée. Le calcul se trouve dans [`lib/score.js`](lib/score.js).
+
+> Ce score est pédagogique et ne constitue pas un conseil en investissement.
 
 ## Démarrage
 
-1. **Installer les dépendances**
-   ```bash
-   npm install
-   ```
+Il faut Node.js 18 ou plus récent.
 
-2. **Lancer le serveur** (sert le frontend + API)
-   ```bash
-   npm start
-   ```
-   Puis ouvrir http://localhost:3000
-
-3. **Optionnel** : copier `.env.example` en `.env` et adapter `PORT`, `JWT_SECRET`, `FINNHUB_API_KEY`, `DATABASE_URL` (PostgreSQL pour persister les comptes ; sinon stockage en mémoire).
-
-4. **Tests automatisés** : `npm test` (Jest + supertest). Voir **[doc/TESTS_AUTOMATISES.md](doc/TESTS_AUTOMATISES.md)** pour la description complète.
-
-## Structure du projet
-
+```bash
+git clone https://github.com/BibiFinance/Simplified_action.git
+cd Simplified_action
+npm install
+npm start
 ```
-Simplifiedaction/
-├── public/           # Frontend
-│   ├── index.html    # Accueil + recherche + actualités RSS
-│   ├── login.html, register.html, compte.html (auth)
-│   ├── contact.html, liste-sp500.html
-│   ├── css/          # style.css, pages.css
-│   └── js/main.js, auth.js (token JWT, header connecté/invité)
-├── lib/
-│   ├── db.js         # PostgreSQL (users) ; table créée automatiquement si besoin
-│   ├── finnhub.js    # Client API Finnhub (search, quote, profile)
-│   └── score.js      # computeScore(quote, profile) — note 0–10
-├── routes/
-│   ├── api.js        # GET /api/search (Finnhub + cache), GET /api/news (RSS)
-│   └── auth.js       # POST /auth/register, /auth/login, GET /auth/me (Argon2 + JWT, BDD ou mémoire)
-├── app.js            # Application Express (exportée pour les tests)
-├── server.js         # Point d'entrée (démarre l'app)
-├── tests/            # Tests automatisés (Jest + supertest)
-├── Simplifiedaction.sql  # Schéma PostgreSQL
-├── .env.example      # PORT, JWT_SECRET, FINNHUB_API_KEY, DATABASE_URL
-└── doc/              # Installation PostgreSQL, modèle de données, tests
+
+Ouvrir ensuite http://localhost:3000. L'application démarre sans configuration, avec des données simulées et des comptes gardés en mémoire.
+
+### Configuration
+
+Pour activer toutes les fonctions, copier `.env.example` en `.env` et le compléter :
+
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port du serveur (3000 par défaut) |
+| `JWT_SECRET` | Signature des sessions, à changer en production |
+| `FINNHUB_API_KEY` | Cours réels ; sans clé, les scores sont simulés |
+| `DATABASE_URL` | PostgreSQL ; sans elle, les comptes sont perdus au redémarrage |
+| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID` | Abonnement Premium |
+| `STRIPE_WEBHOOK_SECRET` | Mise à jour des abonnements par webhook |
+
+**Base de données** : suivre [le guide PostgreSQL](doc/POSTGRESQL_SETUP.md). Les tables utilisées par l'application sont aussi créées au premier usage si elles n'existent pas.
+
+**Stripe** : créer un produit avec un prix récurrent et copier son identifiant (`price_...`) dans `STRIPE_PRICE_ID`. Le webhook est `/api/stripe/webhook`, avec les événements `checkout.session.completed`, `customer.subscription.updated` et `customer.subscription.deleted`. En local, `POST /api/stripe/verify-session` active le Premium au retour du paiement, sans webhook.
+
+### Tests
+
+```bash
+npm test
 ```
+
+Les tests (Jest et supertest) couvrent le calcul du score et les routes de l'API. [Voir le détail](doc/TESTS_AUTOMATISES.md).
+
+## Liste du S&P 500
+
+<p align="center">
+  <img src="doc/images/sp500.png" alt="Tableau des entreprises du S&P 500 avec recherche et tri" width="85%">
+</p>
 
 ## API
 
-| Méthode | Route | Description |
-|---------|--------|-------------|
-| GET | `/api/search?q=...` | Recherche → score simplifié pour tous ; **rendement, risque, explication** si JWT Premium. Historise en BDD si PostgreSQL. |
-| GET | `/api/notations/history?ticker=...` | Historique des scores (3 entrées Basic, 15 Premium avec JWT). |
-| GET | `/api/news?ticker=...` | Actualités RSS Yahoo Finance pour le ticker (ex. AAPL) |
-| GET | `/api/favorites/dashboard` | Dashboard favoris + dernières notations (auth) |
-| POST | `/auth/register` | Inscription (email, password) → JWT |
-| POST | `/auth/login` | Connexion (email, password) → JWT |
-| GET | `/auth/me` | Profil (header `Authorization: Bearer <token>`) |
+Les routes marquées « oui » demandent l'en-tête `Authorization: Bearer <token>`.
 
-Mots de passe hashés avec **Argon2**. Session = **JWT** (7 jours). Comptes : **PostgreSQL** si `DATABASE_URL` est défini, sinon **mémoire**.
+| Méthode | Route | Description | Connexion |
+|---|---|---|---|
+| GET | `/api/search?q=` | Score d'une action (détails si Premium) | facultative |
+| GET | `/api/notations/history?ticker=` | Historique des scores | facultative |
+| GET | `/api/news?ticker=` | Actualités Yahoo Finance | non |
+| GET | `/api/sp500/list` | Entreprises du S&P 500 | non |
+| GET | `/api/favorites` | Liste des favoris | oui |
+| GET | `/api/favorites/dashboard` | Favoris et dernières notations | oui |
+| POST | `/api/favorites` | Ajouter un favori | oui |
+| DELETE | `/api/favorites/:ticker` | Retirer un favori | oui |
+| POST | `/api/stripe/create-checkout-session` | Démarrer l'abonnement | oui |
+| POST | `/api/stripe/verify-session` | Confirmer l'abonnement | oui |
+| POST | `/auth/register` | Inscription, renvoie un JWT | non |
+| POST | `/auth/login` | Connexion, renvoie un JWT | non |
+| GET | `/auth/me` | Profil et statut Premium | oui |
 
-## Base de données
+Les mots de passe sont hachés avec Argon2 et les sessions JWT durent 7 jours.
 
-- Définir `DATABASE_URL=postgresql://user:password@localhost:5432/simplifiedaction` dans `.env`.
-- **Créer la base et le schéma** : voir **[doc/POSTGRESQL_SETUP.md](doc/POSTGRESQL_SETUP.md)** pour installer PostgreSQL, créer la base et exécuter `Simplifiedaction.sql` (toutes les tables du projet).
-- Les tables utilisées par l'application sont aussi créées automatiquement au premier usage si elles n'existent pas.
-- Sans `DATABASE_URL`, les comptes sont gardés en mémoire et perdus au redémarrage.
+## Structure
 
-## Stripe
-
-- **Page abonnements** : `public/abonnements.html` — bouton « S'abonner » (connecté) → redirection Stripe Checkout.
-- **Backend** : `POST /api/stripe/create-checkout-session` (auth), `POST /api/stripe/webhook` (body brut).
-- **.env** : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_PRICE_ID` (obligatoire), `STRIPE_WEBHOOK_SECRET` (pour mettre à jour la BDD).
-- **Stripe Dashboard** : créer un **Produit** + **Prix** récurrent (ex. 9,99 €/mois), copier l’id du prix (`price_xxx`) dans `STRIPE_PRICE_ID`. Pour le webhook : URL `https://ton-domaine.com/api/stripe/webhook`, événements `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
-- **Compte** : `GET /auth/me` retourne `isPremium: true/false`. La table `stripe_subscriptions` est créée automatiquement si BDD configurée. Au retour de Stripe Checkout, `POST /api/stripe/verify-session` active le Premium sans attendre le webhook (utile en local).
-
-## Dashboard & Premium
-
-- **Dashboard** : `public/favoris.html` — `GET /api/favorites/dashboard` (stats, tableau, dernières notations).
-- **Premium** : analyses détaillées (rendement, risque, explication) et historique étendu ; envoyer `Authorization: Bearer <token>` sur `/api/search` et `/api/notations/history`.
+```
+Simplified_action/
+├── public/                # Pages HTML, CSS et JavaScript
+├── routes/                # api, auth, favorites, sp500, stripe
+├── lib/                   # Score, Finnhub, PostgreSQL, statut Premium
+├── data/sp500.json        # Liste des entreprises
+├── scripts/               # Mise à jour du S&P 500, vérification BDD
+├── tests/                 # Tests automatisés
+├── doc/                   # Documentation et captures
+├── Simplifiedaction.sql   # Schéma PostgreSQL
+├── app.js                 # Application Express
+└── server.js              # Point d'entrée
+```
 
 ## Documentation
 
